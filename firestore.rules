@@ -2,7 +2,7 @@ rules_version = '2';
 
 // 규칙의 핵심
 //  - 편지 내용은 쓴 사람과 받은 사람만 읽을 수 있다.
-//  - 한 통 쓰면 한 통 꺼낼 수 있다. (users 문서의 sent / got 로 강제)
+//  - 한 통 보내야 한 통 꺼낼 수 있고, 둘 다 3통까지다. (users 문서의 sent / got 로 강제)
 //  - 아직 주인 없는 편지는 slots 에 번호표만 올라가고, 내용은 보이지 않는다.
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -37,13 +37,14 @@ service cloud.firestore {
         && (
           ( // 편지 쓰기
             request.resource.data.sent == resource.data.sent + 1
-            && request.resource.data.sent <= 10
+            && request.resource.data.sent <= 3
             && request.resource.data.got == resource.data.got
             && request.resource.data.lastGot == resource.data.lastGot
             && wroteNow(request.resource.data.lastSent)
           ) || ( // 편지 꺼내기
             request.resource.data.got == resource.data.got + 1
             && request.resource.data.got <= resource.data.sent
+            && request.resource.data.got <= 3
             && request.resource.data.sent == resource.data.sent
             && request.resource.data.lastSent == resource.data.lastSent
             && claimedNow(request.resource.data.lastGot)

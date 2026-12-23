@@ -9,7 +9,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
-export const MAX_SEND = 10; // firestore.rules 의 숫자와 같아야 한다.
+export const MAX_LETTERS = 3; // 보내기와 꺼내기 모두 3통까지. firestore.rules 의 숫자와 같아야 한다.
 export const MAX_LENGTH = 500;
 
 const app = initializeApp(firebaseConfig);
@@ -89,7 +89,7 @@ export async function drawLetter() {
 }
 
 async function candidates() {
-  // 내가 쓴 편지는 최대 10통이라 12통을 보면 남의 편지가 반드시 섞여 있다.
+  // 내가 쓴 편지는 최대 3통이라 12통을 보면 남의 편지가 반드시 섞여 있다.
   const mine = new Set(state.sentLetters.map((l) => l.id));
   const from = Math.random();
   const pick = async (...where_) => {

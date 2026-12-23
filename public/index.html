@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>몰래 온 편지</title>
-  <meta name="description" content="중2끼리 주고받는 랜덤 크리스마스 편지. 한 통 쓰면 한 통 받아요.">
+  <meta name="description" content="중화중에서 주고받는 랜덤 크리스마스 편지. 편지를 보내면 친구 편지를 꺼낼 수 있어요.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#172457">
   <meta property="og:title" content="몰래 온 편지">
-  <meta property="og:description" content="중2끼리 주고받는 랜덤 크리스마스 편지. 한 통 쓰면 한 통 받아요.">
+  <meta property="og:description" content="중화중에서 주고받는 랜덤 크리스마스 편지. 편지를 보내면 친구 편지를 꺼낼 수 있어요.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://santa-random-post.web.app/og.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -29,11 +29,12 @@
   <main>
     <header>
       <h1><span class="cap" data-text="몰래 온">몰래 온</span><span class="cap" data-text="편지">편지</span></h1>
-      <p>중2끼리 주고받는 랜덤 크리스마스 편지</p>
+      <p>중화중에서 주고받는 랜덤 크리스마스 편지</p>
     </header>
 
     <nav aria-label="편지">
-      <p id="hint" role="status">우체국 문을 여는 중이에요</p>
+      <p id="hint" role="status">편지는 3번까지 보낼 수 있어요.
+편지를 보내야 친구 편지를 꺼낼 수 있어요.</p>
       <div class="row">
         <button id="btnWrite" class="btn red" type="button" disabled>편지 쓰기</button>
         <button id="btnDraw" class="btn gold" type="button" disabled>편지 꺼내기<span id="credit" hidden></span></button>
@@ -51,7 +52,7 @@
       <div class="stamp" data-santa-face aria-hidden="true"></div>
       <h2 id="writeTitle">이름 모를 친구에게</h2>
       <p class="rule">이름은 쓰지 말아 주세요. 내 이름도, 친구 이름도 비밀이에요.</p>
-      <textarea id="text" aria-labelledby="writeTitle" aria-describedby="warn" placeholder="메리 크리스마스! 올해 어땠는지, 내년엔 어떤 일이 있으면 좋겠는지 적어 보세요."></textarea>
+      <textarea id="text" aria-labelledby="writeTitle" aria-describedby="warn" placeholder="올해 어땠는지, 내년에 어떤 일이 있었으면 좋겠는지 적어 보세요."></textarea>
       <div class="under"><p id="warn" role="alert"></p><span id="count">0/500</span></div>
       <div class="row">
         <button class="btn plain" type="button" data-close>닫기</button>

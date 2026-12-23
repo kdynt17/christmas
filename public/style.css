@@ -9,7 +9,7 @@
   --gold: #ffce6b;
   --gold-deep: #d99a2b;
   --pine: #1d5148;
-  --ground: clamp(196px, 27vh, 236px);
+  --ground: clamp(214px, 27vh, 244px);
   --title: 'Bagel Fat One', 'Gowun Dodum', sans-serif;
   --hand: 'Gaegu', 'Gowun Dodum', cursive;
 }
@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- 첫 화면 글자와 버튼 ---------- */
 
-main { position: fixed; inset: 0; width: min(100%, 1040px); margin: auto; pointer-events: none; }
+main { position: fixed; inset: 0; z-index: 1; width: min(100%, 1040px); margin: auto; pointer-events: none; }
 header { padding: max(4.6vh, env(safe-area-inset-top)) 24px 0; color: #fff; }
 h1 { font: 400 clamp(60px, 11.5vh, 112px)/.98 var(--title); letter-spacing: -.02em; }
 .cap { position: relative; display: block; width: max-content; color: #ff5963; text-shadow: 0 4px 0 #8e1b34, 0 10px 22px rgb(10 14 50 / .45); }
@@ -105,7 +105,7 @@ nav {
   position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); width: min(100% - 36px, 420px); margin: auto; text-align: center; z-index: 4;
 }
 nav > *, nav .row > * { pointer-events: auto; }
-#hint { min-height: 1.6em; margin-bottom: 8px; font-size: 15px; }
+#hint { margin-bottom: 10px; font-size: 16px; line-height: 1.5; white-space: pre-line; }
 .row { display: flex; gap: 10px; }
 .row > * { flex: 1; }
 
@@ -119,6 +119,7 @@ nav > *, nav .row > * { pointer-events: auto; }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--red-deep); }
 .btn.gold:active { box-shadow: 0 1px 0 var(--gold-deep); } .btn.plain:active { box-shadow: 0 1px 0 #b5c3ea; }
 .btn.empty { background: #dfe7fb; color: #5d6796; box-shadow: 0 5px 0 #b5c3ea; }
+.btn.empty:active { transform: none; box-shadow: 0 5px 0 #b5c3ea; }
 .btn:disabled { opacity: .6; cursor: default; }
 .btn.ready { animation: nudge 1.8s ease-in-out infinite; }
 #credit {
@@ -218,7 +219,7 @@ textarea:focus-visible { outline: 0; background-color: #f3f7ff; }
   h1 .cap { display: inline-block; margin-right: .2em; }
   header p { margin-top: 6px; }
   .moon { top: 12vh; }
-  :root { --ground: 176px; }
+  :root { --ground: 196px; }
   #hint { margin-bottom: 4px; } .btn { min-height: 48px; }
   .link { min-height: 40px; margin-top: 4px; }
 }

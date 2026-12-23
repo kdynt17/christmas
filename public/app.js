@@ -1,4 +1,4 @@
-import { start, sendLetter, drawLetter, MAX_SEND, MAX_LENGTH } from './store.js';
+import { start, sendLetter, drawLetter, MAX_LETTERS, MAX_LENGTH } from './store.js';
 import { hasBadWord } from './badwords.js';
 import { startScene, pickUp, deliver, burst } from './scene.js';
 
@@ -20,21 +20,37 @@ startScene();
 
 /* ---------- 첫 화면 ---------- */
 
+const creditLeft = () => Math.max(0, Math.min(me.sent, MAX_LETTERS) - me.got);
+
+// 잠긴 버튼도 누르면 이유를 알려 줘야 해서 disabled 대신 모양만 잠근다
+function lock(btn, on) {
+  btn.classList.toggle('empty', on);
+  btn.setAttribute('aria-disabled', on);
+}
+
+// 버튼 바로 위 안내
+function guide(credit, left) {
+  if (credit > 0) {
+    return `편지를 보냈으니 ${credit}통 꺼낼 수 있어요.\n${left > 0 ? `앞으로 ${left}번 더 보낼 수 있어요.` : `편지 ${MAX_LETTERS}통을 모두 보냈어요.`}`;
+  }
+  if (!me.sent) return `편지는 ${MAX_LETTERS}번까지 보낼 수 있어요.\n편지를 보내야 친구 편지를 꺼낼 수 있어요.`;
+  if (left > 0) return `앞으로 ${left}번 더 보낼 수 있어요.\n편지를 보내야 친구 편지를 꺼낼 수 있어요.`;
+  return `편지 ${MAX_LETTERS}통을 모두 주고받았어요.\n내 편지함에서 다시 읽어 보세요.`;
+}
+
 function render() {
   if (!me) return;
-  const credit = me.sent - me.got;
+  const credit = creditLeft();
+  const left = Math.max(0, MAX_LETTERS - me.sent);
   $('btnWrite').disabled = working;
   $('btnDraw').disabled = working;
   $('btnBox').disabled = working;
-  $('btnDraw').classList.toggle('empty', credit < 1);
+  lock($('btnWrite'), left < 1);
+  lock($('btnDraw'), credit < 1);
   $('btnDraw').classList.toggle('ready', credit > 0 && !working);
   $('credit').hidden = credit < 1;
   $('credit').textContent = credit;
-  if (!working) {
-    $('hint').textContent = credit > 0
-      ? `산타가 편지 ${credit}통을 가지고 있어요`
-      : '한 통 쓰면 한 통 받아요. 누가 썼는지는 비밀!';
-  }
+  if (!working) $('hint').textContent = guide(credit, left);
   if ($('dlgBox').open) renderBox();
 }
 
@@ -59,8 +75,8 @@ for (const btn of document.querySelectorAll('[data-close]')) {
 /* ---------- 편지 쓰기 ---------- */
 
 $('btnWrite').addEventListener('click', () => {
-  if (me.sent >= MAX_SEND) {
-    toast(`편지지 ${MAX_SEND}장을 모두 썼어요. 받은 편지를 읽어 보세요.`);
+  if (me.sent >= MAX_LETTERS) {
+    toast(`편지는 ${MAX_LETTERS}번까지만 보낼 수 있어요.`);
     return;
   }
   $('dlgWrite').showModal();
@@ -109,7 +125,7 @@ $('formWrite').addEventListener('submit', async (e) => {
   $('count').textContent = `0/${MAX_LENGTH}`;
   await playSend();
   setWorking(false);
-  toast('산타가 편지를 실어 갔어요. 이제 한 통 꺼낼 수 있어요.');
+  toast('산타가 편지를 실어 갔어요. 이제 친구 편지를 꺼낼 수 있어요.');
 });
 
 async function playSend() {
@@ -159,8 +175,8 @@ async function playSend() {
 /* ---------- 편지 꺼내기 ---------- */
 
 $('btnDraw').addEventListener('click', async () => {
-  if (me.sent - me.got < 1) {
-    toast('먼저 편지를 한 통 써 주세요. 한 통 쓰면 한 통 꺼낼 수 있어요.');
+  if (creditLeft() < 1) {
+    toast(me.got >= MAX_LETTERS ? `편지는 ${MAX_LETTERS}통까지만 꺼낼 수 있어요.` : '편지를 먼저 보내야 꺼낼 수 있어요.');
     return;
   }
   $('toast').classList.remove('show');
