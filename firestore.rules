@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// 규칙의 핵심
+//  - 편지 내용은 쓴 사람과 받은 사람만 읽을 수 있다.
+//  - 한 통 쓰면 한 통 꺼낼 수 있다. (users 문서의 sent / got 로 강제)
+//  - 아직 주인 없는 편지는 slots 에 번호표만 올라가고, 내용은 보이지 않는다.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function me() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+    function letterPath(id) { return /databases/$(db)/documents/letters/$(id); }
+    function slotPath(id) { return /databases/$(db)/documents/slots/$(id); }
+    function myPath() { return /databases/$(db)/documents/users/$(me()); }
+
+    // 이번 요청에서 내가 새로 쓴 편지인가
+    function wroteNow(id) {
+      return !exists(letterPath(id)) && getAfter(letterPath(id)).data.from == me();
+    }
+    // 이번 요청에서 내가 꺼낸 편지인가
+    function claimedNow(id) {
+      return get(letterPath(id)).data.to == null && getAfter(letterPath(id)).data.to == me();
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && me() == uid;
+
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['sent', 'got', 'lastSent', 'lastGot'])
+        && request.resource.data.sent == 1
+        && request.resource.data.got == 0
+        && request.resource.data.lastGot == ''
+        && wroteNow(request.resource.data.lastSent);
+
+      allow update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['sent', 'got', 'lastSent', 'lastGot'])
+        && (
+          ( // 편지 쓰기
+            request.resource.data.sent == resource.data.sent + 1
+            && request.resource.data.sent <= 10
+            && request.resource.data.got == resource.data.got
+            && request.resource.data.lastGot == resource.data.lastGot
+            && wroteNow(request.resource.data.lastSent)
+          ) || ( // 편지 꺼내기
+            request.resource.data.got == resource.data.got + 1
+            && request.resource.data.got <= resource.data.sent
+            && request.resource.data.sent == resource.data.sent
+            && request.resource.data.lastSent == resource.data.lastSent
+            && claimedNow(request.resource.data.lastGot)
+          )
+        );
+    }
+
+    match /letters/{id} {
+      allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['text', 'from', 'to', 'createdAt', 'openedAt'])
+        && request.resource.data.from == me()
+        && request.resource.data.to == null
+        && request.resource.data.openedAt == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && !request.resource.data.text.matches('(?is).*(씨발|씨빨|병신([^고]|$)|개새끼|좆|지랄|ㅅㅂ|ㅆㅂ|ㅂㅅ|fuck).*')
+        && getAfter(myPath()).data.lastSent == id
+        && existsAfter(slotPath(id));
+
+      allow update: if signedIn()
+        && resource.data.to == null
+        && resource.data.from != me()
+        && request.resource.data.to == me()
+        && request.resource.data.openedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['to', 'openedAt'])
+        && getAfter(myPath()).data.lastGot == id
+        && !existsAfter(slotPath(id));
+    }
+
+    match /slots/{id} {
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 20;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['r'])
+        && request.resource.data.r is number
+        && request.resource.data.r >= 0
+        && request.resource.data.r < 1
+        && wroteNow(id);
+
+      allow delete: if signedIn() && getAfter(letterPath(id)).data.to == me();
+    }
+  }
+}

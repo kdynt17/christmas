@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>몰래 온 편지</title>
+  <meta name="description" content="중2끼리 주고받는 랜덤 크리스마스 편지. 한 통 쓰면 한 통 받아요.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#172457">
+  <meta property="og:title" content="몰래 온 편지">
+  <meta property="og:description" content="중2끼리 주고받는 랜덤 크리스마스 편지. 한 통 쓰면 한 통 받아요.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://santa-random-post.web.app/og.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gaegu:wght@700&family=Gowun+Dodum&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div id="stars"></div>
+    <div class="moon"></div>
+  </div>
+  <div id="village"></div>
+  <div id="ground"></div>
+  <button id="walker" type="button" aria-label="산타에게 인사하기"><span class="bubble" role="status"></span></button>
+
+  <main>
+    <header>
+      <h1><span class="cap" data-text="몰래 온">몰래 온</span><span class="cap" data-text="편지">편지</span></h1>
+      <p>중2끼리 주고받는 랜덤 크리스마스 편지</p>
+    </header>
+
+    <nav aria-label="편지">
+      <p id="hint" role="status">우체국 문을 여는 중이에요</p>
+      <div class="row">
+        <button id="btnWrite" class="btn red" type="button" disabled>편지 쓰기</button>
+        <button id="btnDraw" class="btn gold" type="button" disabled>편지 꺼내기<span id="credit" hidden></span></button>
+      </div>
+      <button id="btnBox" class="link" type="button" disabled>내 편지함 열기</button>
+    </nav>
+  </main>
+
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <button id="sleigh" type="button" aria-label="썰매 탄 산타" tabindex="-1"></button>
+
+  <!-- 편지 쓰기 -->
+  <dialog id="dlgWrite" aria-labelledby="writeTitle">
+    <form class="paper" id="formWrite" novalidate>
+      <div class="stamp" data-santa-face aria-hidden="true"></div>
+      <h2 id="writeTitle">이름 모를 친구에게</h2>
+      <p class="rule">이름은 쓰지 말아 주세요. 내 이름도, 친구 이름도 비밀이에요.</p>
+      <textarea id="text" aria-labelledby="writeTitle" aria-describedby="warn" placeholder="메리 크리스마스! 올해 어땠는지, 내년엔 어떤 일이 있으면 좋겠는지 적어 보세요."></textarea>
+      <div class="under"><p id="warn" role="alert"></p><span id="count">0/500</span></div>
+      <div class="row">
+        <button class="btn plain" type="button" data-close>닫기</button>
+        <button class="btn red" id="btnSend" type="submit">산타에게 맡기기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 편지 읽기 -->
+  <dialog id="dlgRead" aria-labelledby="readTitle">
+    <div class="paper">
+      <div class="stamp" data-santa-face aria-hidden="true"></div>
+      <h2 id="readTitle"></h2>
+      <p id="readText" tabindex="0"></p>
+      <p id="readFrom"></p>
+      <button class="btn red" type="button" data-close>편지함에 넣기</button>
+    </div>
+  </dialog>
+
+  <!-- 편지함 -->
+  <dialog id="dlgBox" aria-labelledby="boxTitle">
+    <div class="box">
+      <h2 id="boxTitle">내 편지함</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" type="button" id="tabGot" aria-controls="list" aria-selected="true">받은 편지</button>
+        <button role="tab" type="button" id="tabSent" aria-controls="list" aria-selected="false">보낸 편지</button>
+      </div>
+      <div id="list" role="tabpanel" tabindex="0"></div>
+      <button class="btn plain" type="button" data-close>닫기</button>
+    </div>
+  </dialog>
+
+  <!-- 날아다니는 편지봉투 -->
+  <div id="stage" hidden>
+    <button id="parcel" type="button" aria-label="도착한 편지 열기">
+      <span class="chute" aria-hidden="true"><svg viewBox="0 0 160 110"><path d="M8 58Q10 6 80 4Q150 6 152 58Q140 46 128 58Q116 46 104 58Q92 46 80 58Q68 46 56 58Q44 46 32 58Q20 46 8 58Z" fill="#d6303c"/><path d="M56 58Q58 14 80 4Q102 14 104 58Q92 46 80 58Q68 46 56 58ZM8 58Q10 6 80 4Q36 14 32 58Q20 46 8 58ZM152 58Q150 6 80 4Q124 14 128 58Q140 46 152 58Z" fill="#fff"/><path d="M8 58L66 110M56 58L74 110M104 58L86 110M152 58L94 110" stroke="#fff" stroke-width="2" fill="none"/></svg></span>
+      <span class="envelope" aria-hidden="true"><span class="sheet"></span><span class="front"></span><span class="flap"></span><span class="seal" data-santa-face></span></span>
+    </button>
+    <p id="parcelHint">편지를 눌러서 열어 보세요</p>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <noscript>이 페이지는 자바스크립트를 켜야 볼 수 있어요.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
